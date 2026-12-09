@@ -2,7 +2,7 @@
     "name": "etl-geojson",
     "type": "module",
     "prviate": true,
-    "version": "2.12.1",
+    "version": "2.13.0",
     "description": "",
     "main": "index.js",
     "scripts": {
@@ -19,15 +19,15 @@
         "@eslint/js": "^10.0.1",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/object-hash": "^3.0.6",
-        "eslint": "^10.6.0",
+        "eslint": "^10.16.0",
         "ts-node": "^10.9.2",
         "tsx": "^4.23.15",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.62.1"
+        "typescript-eslint": "^8.75.0"
     },
     "dependencies": {
-        "@sinclair/typebox": "^0.34.49",
-        "@tak-ps/etl": "^11.4.0",
+        "@sinclair/typebox": "^0.34.52",
+        "@tak-ps/etl": "^11.4.1",
         "object-hash": "^3.0.0"
     }
 }

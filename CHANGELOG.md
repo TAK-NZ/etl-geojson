@@ -9,6 +9,12 @@
 - :tada: when adding new features
 
 ## Version History
+### v2.13.0
+- :bug: Submit features with the `default` Output schema, so CloudTAK styles them with the layer's Field Mappings instead of the legacy Styles. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`
+- :tada: Add `idSuffix` to each feature's `metadata`: the `-N` / `-gc-N` suffix this task adds to the id of each part of a split Multi* or GeometryCollection feature (empty otherwise), read the way the legacy Styles read it. A Field Mapping `id` template only sees metadata, so without it the parts of one source feature would all get the same id and overwrite each other. Use `prefix-{{uniq}}{{idSuffix}}` instead of `prefix-{{uniq}}`. It is listed in the Output schema
+- :rocket: **Action required:** a layer that styled this ETL with the legacy Styles needs equivalent Mappings (schema `default`, destination `CoreFeature`) before it upgrades, including a default Mapping with a null query. Legacy `delete` queries have no Mapping equivalent. Features without a matching Mapping are still delivered as CoT, but unstyled
+- :white_check_mark: Test that features are posted to `/api/connection/<id>/submit` with the schema and the id suffixes, and that the task publishes the schema (`test/schema.test.ts`)
+- :arrow_up: Update dependencies: `@tak-ps/etl` 11.4.1, `eslint` 10.16.0, `typescript-eslint` 8.75.0, and raise the ranges in `package.json` to match. `npm audit` reports 0 vulnerabilities, so the `npm audit --production` CI step passes. `typescript` stays on 6.0.3, as `typescript-eslint` requires below 6.1.0
 
 ### v2.12.1
 - :arrow_up: Update `@tak-ps/etl` to `^11.4.0`. CloudTAK v14 requires ETLs to be on ETL-Base v11 or higher. v11 publishes Output schemas as named schemas, so this task needed no change for that, and the release also works with CloudTAK v13
