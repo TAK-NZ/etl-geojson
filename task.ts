@@ -27,6 +27,26 @@ const Environment = Type.Object({
     })
 });
 
+// The task publishes a single unnamed Output schema, which @tak-ps/etl exposes under this id.
+// A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
+// does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
+export const OUTPUT_SCHEMA_ID = 'default';
+
+// Legacy Styles kept the "-N" / "-gc-N" part suffix this task adds to the id of each part of a
+// split Multi* or GeometryCollection feature when they templated the id. A Field Mapping id
+// template only sees metadata, so the suffix is exposed there as `idSuffix`: a template such as
+// `prefix-{{uniq}}{{idSuffix}}` then keeps the parts of one source feature distinct
+export function idSuffix(id: unknown): string {
+    return (typeof id === 'string' || typeof id === 'number' ? String(id) : '').match(/(-\d+|-gc-\d+)$/)?.[0] ?? '';
+}
+function withIdSuffix(properties: Record<string, unknown> | undefined, id: string): Record<string, unknown> {
+    return { ...properties, idSuffix: idSuffix(id) };
+}
+
+const OutputSchema = Type.Object({
+    idSuffix: Type.String({ description: 'Suffix this task adds to the id of each part of a split Multi* or GeometryCollection feature (e.g. -0 or -gc-1), empty otherwise. Append it to an id template to keep the parts distinct' })
+});
+
 type SupportedGeometry = { type: 'Point'; coordinates: number[] } | { type: 'LineString'; coordinates: number[][] } | { type: 'Polygon'; coordinates: number[][][] };
 
 export default class Task extends ETL {
@@ -82,7 +102,7 @@ export default class Task extends ETL {
                 features.push({
                     id: `${baseId}-gc-${idx}`,
                     type: 'Feature',
-                    properties: { metadata: properties },
+                    properties: { metadata: withIdSuffix(properties, `${baseId}-gc-${idx}`) },
                     geometry
                 });
             } else {
@@ -101,7 +121,7 @@ export default class Task extends ETL {
             if (type === SchemaType.Input) {
                 return Environment
             } else {
-                return Type.Object({})
+                return OutputSchema
             }
         } else {
             return Type.Object({})
@@ -156,7 +176,7 @@ export default class Task extends ETL {
                         fc.features.push({
                             id: `${baseId}-${idx}`,
                             type: 'Feature',
-                            properties: { metadata: feat.properties },
+                            properties: { metadata: withIdSuffix(feat.properties, `${baseId}-${idx}`) },
                             geometry
                         });
                     }
@@ -167,7 +187,7 @@ export default class Task extends ETL {
                     fc.features.push({
                         id: baseId,
                         type: 'Feature',
-                        properties: { metadata: feat.properties },
+                        properties: { metadata: withIdSuffix(feat.properties, baseId) },
                         geometry
                     });
                 } else {
@@ -177,7 +197,7 @@ export default class Task extends ETL {
         }
 
         console.log(`ok - obtained ${fc.features.length} features`);
-        await this.submit(fc);
+        await this.submit({ ...fc, schema: OUTPUT_SCHEMA_ID });
     }
 }
 
