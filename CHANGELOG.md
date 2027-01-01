@@ -13,6 +13,7 @@
 - :arrow_up: Update `@tak-ps/node-cot` to 14.69.0 (from 14.63.0). It is a peer dependency of `@tak-ps/etl`, which now resolves it to the latest release
 - :arrow_up: Update Node.js 24 to 26: Docker base image `public.ecr.aws/lambda/nodejs:26` and `node-version` 26 in the GitHub workflows, as in `etl-aprs`. `engines` stays `>= 24`
 - :arrow_up: Update dependencies: `@tak-ps/etl` 11.6.0, `eslint` 10.17.0, `tsx` 4.23.18, `typescript-eslint` 8.79.0, and raise the ranges in `package.json` to match. `npm audit` reports 0 vulnerabilities. `typescript` stays on 6.0.3, as `typescript-eslint` requires below 6.1.0
+- :pencil2: Update the licence notice in the README
 ### v2.13.0
 - :bug: Submit features with the `default` Output schema, so CloudTAK styles them with the layer's Field Mappings instead of the legacy Styles. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`
 - :tada: Add `idSuffix` to each feature's `metadata`: the `-N` / `-gc-N` suffix this task adds to the id of each part of a split Multi* or GeometryCollection feature (empty otherwise), read the way the legacy Styles read it. A Field Mapping `id` template only sees metadata, so without it the parts of one source feature would all get the same id and overwrite each other. Use `prefix-{{uniq}}{{idSuffix}}` instead of `prefix-{{uniq}}`. It is listed in the Output schema
